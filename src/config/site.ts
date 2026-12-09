@@ -10,7 +10,7 @@ export interface QuickToolLink {
 export const siteConfig = {
   siteName: 'ClearPayCalc',
   siteTagline: 'Verified US Paycheck, Tax & Benefit Calculators',
-  siteUrl: 'https://clearpaycalc.com',
+  siteUrl: 'https://sudofigure.pages.dev',
   defaultTaxYear: 2027 as const,
   contactEmail: 'hello@clearpaycalc.com',
 

@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: 'https://clearpaycalc.com',
+  site: 'https://sudofigure.pages.dev',
   output: 'static',
   trailingSlash: 'always',
   integrations: [
