@@ -1,0 +1,41 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { siteConfig } from '@/config/site';
+
+const title = `Contact ${siteConfig.siteName}`;
+const description =
+  'Contact ClearPayCalc to report a state agency tax update, suggest a calculator, or ask questions about our methodology.';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/contact/"
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'Contact', href: '/contact/' },
+  ]}
+>
+  <article class="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
+    <header>
+      <h1 class="text-3xl font-bold tracking-tight text-slate-900">
+        Contact {siteConfig.siteName}
+      </h1>
+      <p class="mt-2 text-base leading-relaxed text-slate-600">
+        Spot a newly published state tax schedule or have feedback on one of our calculators? Reach out directly.
+      </p>
+    </header>
+
+    <section class="rounded-xl border border-slate-200 bg-white p-6 space-y-4 text-sm leading-relaxed text-slate-700">
+      <p>
+        <strong>Email:</strong>{' '}
+        <a href={`mailto:${siteConfig.contactEmail}`} class="font-semibold text-emerald-700 underline underline-offset-2">
+          {siteConfig.contactEmail}
+        </a>
+      </p>
+      <p>
+        When reporting a tax rate or minimum wage update, please include the official IRS, CMS, SSA, or state department of revenue/labor document link so our team can verify and update the dataset promptly.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

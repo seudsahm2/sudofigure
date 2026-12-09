@@ -1,0 +1,84 @@
+---
+import { siteConfig } from '@/config/site';
+
+export interface BreadcrumbItem {
+  name: string;
+  href: string;
+}
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface WebAppSchemaInput {
+  name: string;
+  description: string;
+  urlPath: string;
+}
+
+export interface Props {
+  breadcrumbs?: BreadcrumbItem[];
+  faqs?: FaqItem[];
+  webApp?: WebAppSchemaInput;
+}
+
+const { breadcrumbs, faqs, webApp } = Astro.props;
+
+const schemas: Record<string, unknown>[] = [];
+
+if (breadcrumbs && breadcrumbs.length > 0) {
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbs.map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: item.name,
+      item: new URL(item.href, siteConfig.siteUrl).toString(),
+    })),
+  });
+}
+
+if (webApp) {
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: webApp.name,
+    description: webApp.description,
+    url: new URL(webApp.urlPath, siteConfig.siteUrl).toString(),
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'All',
+    browserRequirements: 'Requires JavaScript',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: siteConfig.siteName,
+      url: siteConfig.siteUrl,
+    },
+  });
+}
+
+if (faqs && faqs.length > 0) {
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+      },
+    })),
+  });
+}
+---
+
+{schemas.map((schema) => (
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+))}

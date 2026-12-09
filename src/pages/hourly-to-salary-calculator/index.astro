@@ -1,0 +1,94 @@
+---
+import CalculatorLayout from '@/layouts/CalculatorLayout.astro';
+import HourlyToSalaryCalculator from '@/components/calculators/HourlyToSalaryCalculator.tsx';
+import { formatUSD } from '@/lib/format';
+
+const title = 'Hourly to Salary Paycheck Calculator (2026 & 2027 Federal + FICA)';
+const description =
+  'Convert hourly wages to annual salary (or salary to hourly) with unpaid vacation weeks, 1.5x overtime hours, and 2026/2027 federal income tax and FICA take-home estimates.';
+
+const referenceWages = [15, 20, 25, 30, 35, 40, 50, 60];
+
+const faqs = [
+  {
+    question: 'How do you convert an hourly wage to an annual salary?',
+    answer:
+      'Multiply your hourly wage by your weekly hours and the number of paid weeks per year (52 weeks minus any unpaid time off). At 40 hours/week for 52 weeks (2,080 hours), $25/hour equals $52,000/year gross.',
+  },
+  {
+    question: 'Does this calculator include 2026 and 2027 federal tax brackets?',
+    answer:
+      'Yes. Use the Tax Year toggle to switch between Tax Year 2026 (IRS Rev. Proc. 2025-32, for returns filed in early 2027) and Tax Year 2027 (IRS Rev. Proc. 2026-35, for 2027 paychecks and planning).',
+  },
+];
+---
+
+<CalculatorLayout
+  title={title}
+  description={description}
+  h1="Hourly to Salary Paycheck Calculator"
+  subtitle="Convert between hourly wages and annual salary with unpaid time off, 1.5x overtime hours, and instant 2026/2027 Federal & FICA take-home estimates."
+  canonicalPath="/hourly-to-salary-calculator/"
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'Hourly to Salary Calculator', href: '/hourly-to-salary-calculator/' },
+  ]}
+  faqs={faqs}
+  webApp={{
+    name: title,
+    description,
+    urlPath: '/hourly-to-salary-calculator/',
+  }}
+  sources={[
+    'IRS Rev. Proc. 2025-32 (Tax Year 2026 Brackets, Standard Deductions & $184,500 FICA Cap)',
+    'IRS Rev. Proc. 2026-35 (Tax Year 2027 Brackets, Standard Deductions & $192,300 FICA Cap)',
+  ]}
+  excludedTaxes="Federal income tax and FICA (6.2% Social Security + 1.45%/2.35% Medicare) only. For state-specific income tax and payroll levies, use our Minimum Wage & State Paycheck Calculator."
+  dataLabel="2026 & 2027 IRS Verified"
+>
+  <HourlyToSalaryCalculator slot="calculator" client:load />
+
+  <section slot="editorial" class="space-y-8">
+    <div class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+      <h2 class="text-lg font-bold text-slate-900">
+        Quick Hourly to Annual Gross Reference (40 hrs/wk, 52 weeks)
+      </h2>
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-600">
+            <tr>
+              <th class="px-3 py-2.5 font-semibold">Hourly Rate</th>
+              <th class="px-3 py-2.5 font-semibold text-right">Weekly</th>
+              <th class="px-3 py-2.5 font-semibold text-right">Biweekly</th>
+              <th class="px-3 py-2.5 font-semibold text-right">Monthly</th>
+              <th class="px-3 py-2.5 font-semibold text-right">Annual Gross</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 tabular-nums">
+            {referenceWages.map((rate) => (
+              <tr>
+                <td class="px-3 py-2.5 font-semibold text-slate-900">{formatUSD(rate)}/hr</td>
+                <td class="px-3 py-2.5 text-right text-slate-600">{formatUSD(rate * 40)}</td>
+                <td class="px-3 py-2.5 text-right text-slate-600">{formatUSD(rate * 80)}</td>
+                <td class="px-3 py-2.5 text-right text-slate-600">{formatUSD((rate * 2080) / 12)}</td>
+                <td class="px-3 py-2.5 text-right font-bold text-emerald-700">{formatUSD(rate * 2080)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+      <h2 class="text-lg font-bold text-slate-900">Frequently Asked Questions</h2>
+      <dl class="mt-4 space-y-4">
+        {faqs.map((faq) => (
+          <div class="border-b border-slate-100 pb-4 last:border-b-0 last:pb-0">
+            <dt class="text-sm font-bold text-slate-900">{faq.question}</dt>
+            <dd class="mt-1.5 text-sm leading-relaxed text-slate-600">{faq.answer}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+</CalculatorLayout>

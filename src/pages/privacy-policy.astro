@@ -1,0 +1,55 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { siteConfig } from '@/config/site';
+
+const title = `Privacy Policy | ${siteConfig.siteName}`;
+const description =
+  'Privacy policy for ClearPayCalc, including client-side calculator data handling, Google AdSense & Mediavine/Grow advertising cookies, and CCPA/GDPR rights.';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/privacy-policy/"
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'Privacy Policy', href: '/privacy-policy/' },
+  ]}
+>
+  <article class="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
+    <header>
+      <h1 class="text-3xl font-bold tracking-tight text-slate-900">Privacy Policy</h1>
+      <p class="mt-2 text-sm text-slate-500">Effective Date: January 1, 2027</p>
+    </header>
+
+    <section class="rounded-xl border border-slate-200 bg-white p-6 space-y-4 text-sm leading-relaxed text-slate-700">
+      <h2 class="text-lg font-bold text-slate-900">1. Calculator Inputs Stay in Your Browser</h2>
+      <p>
+        {siteConfig.siteName} operates as a 100% static client-side web application. Any financial figures you enter (wages, MAGI, filing status, loan amounts, or Social Security benefits) are processed strictly in your browser&apos;s memory and are never uploaded to our servers.
+      </p>
+
+      <h2 class="text-lg font-bold text-slate-900">2. Display Advertising &amp; Third-Party Cookies</h2>
+      <p>
+        When display advertising is enabled, third-party vendors—including Google (Google AdSense) and Mediavine / Journey by Mediavine (Grow.me)—may use cookies or web beacons to serve ads based on your prior visits to this website or other websites on the internet.
+      </p>
+      <p>
+        Google&apos;s use of advertising cookies enables it and its partners to serve ads to users based on their visit to {siteConfig.siteName} and/or other sites on the internet. Users may opt out of personalized advertising by visiting{' '}
+        <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer" class="underline text-emerald-700">
+          Google Ads Settings
+        </a>{' '}
+        or{' '}
+        <a href="https://optout.aboutads.info/" target="_blank" rel="noopener noreferrer" class="underline text-emerald-700">
+          aboutads.info
+        </a>.
+      </p>
+
+      <h2 class="text-lg font-bold text-slate-900">3. CCPA &amp; GDPR Rights</h2>
+      <p>
+        Depending on your jurisdiction (including California under the CCPA/CPRA and the EEA/UK under GDPR), you have the right to opt out of personalized advertising cookies and request information about data collected by third-party ad partners. For privacy inquiries, contact{' '}
+        <a href={`mailto:${siteConfig.contactEmail}`} class="underline text-emerald-700">
+          {siteConfig.contactEmail}
+        </a>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

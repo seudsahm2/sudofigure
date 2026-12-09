@@ -1,0 +1,42 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { siteConfig } from '@/config/site';
+
+const title = `About ${siteConfig.siteName} — Privacy-First US Paycheck & Tax Calculators`;
+const description =
+  'Learn about ClearPayCalc: fast, zero-signup, 100% client-side US paycheck, minimum wage, OBBBA tax deduction, and Social Security COLA calculators.';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/about/"
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'About', href: '/about/' },
+  ]}
+>
+  <article class="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
+    <header>
+      <h1 class="text-3xl font-bold tracking-tight text-slate-900">
+        About {siteConfig.siteName}
+      </h1>
+      <p class="mt-2 text-base leading-relaxed text-slate-600">
+        {siteConfig.siteName} is an independent US personal finance utility built to give workers and retirees fast, transparent paycheck and tax estimates without signups, paywalls, or data collection.
+      </p>
+    </header>
+
+    <section class="rounded-xl border border-slate-200 bg-white p-6 space-y-4 text-sm leading-relaxed text-slate-700">
+      <h2 class="text-lg font-bold text-slate-900">Our Engineering Principles</h2>
+      <p>
+        <strong>100% Client-Side Privacy:</strong> Every calculation executes locally in your web browser. Your hourly wage, MAGI, Social Security benefit, and loan amounts are never transmitted to or stored on a backend server.
+      </p>
+      <p>
+        <strong>Primary-Source Accuracy:</strong> Instead of generic flat tax approximations, our calculators encode published IRS Revenue Procedures, Schedule 1-A rules, CMS Medicare releases, BLS wage data, and state revenue department bracket tables.
+      </p>
+      <p>
+        <strong>How We Stay Free:</strong> {siteConfig.siteName} is supported strictly by display advertising so all tools remain free with no account registration required.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

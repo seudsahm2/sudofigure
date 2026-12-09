@@ -1,0 +1,96 @@
+---
+import CalculatorLayout from '@/layouts/CalculatorLayout.astro';
+import SocialSecurityCalculator from '@/components/calculators/SocialSecurityCalculator.tsx';
+import { SOCIAL_SECURITY_2027 } from '@/data/social-security-2027';
+import { formatUSD } from '@/lib/format';
+
+const title = '2027 Social Security COLA & Medicare Part B Calculator (3.6% COLA)';
+const description =
+  'Calculate your true 2027 net monthly Social Security deposit after the 3.6% COLA, $209.40 Medicare Part B premium, 2025 MAGI IRMAA surcharges, and SSA rounding rules.';
+
+const faqs = [
+  {
+    question: 'How much is the 2027 Social Security COLA and Medicare Part B premium?',
+    answer:
+      'The official 2027 Social Security Cost-of-Living Adjustment (COLA) is 3.6%, effective with December 2026 benefits paid in January 2027. The 2027 standard Medicare Part B monthly premium is $209.40 (up $6.50 from $202.90 in 2026).',
+  },
+  {
+    question: 'Which tax year determines 2027 Medicare IRMAA surcharges?',
+    answer:
+      'CMS uses a two-year lookback: your 2027 IRMAA brackets are determined strictly by your 2025 Modified Adjusted Gross Income (MAGI), not your 2026 or 2027 income.',
+  },
+  {
+    question: 'How does Social Security round my monthly benefit?',
+    answer:
+      'SSA multiplies your 2026 gross benefit by 1.036 and truncates DOWN to the next lower $0.10. After subtracting Medicare Part B (and any IRMAA), the final monthly cash deposit is floored DOWN to the next lower whole dollar ($1.00).',
+  },
+];
+---
+
+<CalculatorLayout
+  title={title}
+  description={description}
+  h1="2027 Social Security COLA & Medicare Part B Calculator"
+  subtitle="See your true January 2027 net deposit after the 3.6% COLA, $209.40 Part B standard premium, 2025 MAGI IRMAA surcharges, and Hold Harmless protection."
+  canonicalPath="/social-security-cola-calculator/"
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: '2027 Social Security COLA Calculator', href: '/social-security-cola-calculator/' },
+  ]}
+  faqs={faqs}
+  webApp={{
+    name: title,
+    description,
+    urlPath: '/social-security-cola-calculator/',
+  }}
+  sources={[
+    SOCIAL_SECURITY_2027.sources.ssa,
+    SOCIAL_SECURITY_2027.sources.cms,
+  ]}
+  excludedTaxes="Excludes optional voluntary federal income tax withholding (Form W-4V) and Medicare Advantage / Medigap plan premiums unless entered separately."
+  dataLabel="2027 Official SSA & CMS Release"
+>
+  <SocialSecurityCalculator slot="calculator" client:load />
+
+  <section slot="editorial" class="space-y-8">
+    <div class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+      <h2 class="text-lg font-bold text-slate-900">
+        2027 Medicare Part B &amp; Part D IRMAA Brackets (Based on 2025 MAGI)
+      </h2>
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-600">
+            <tr>
+              <th class="px-3 py-2.5 font-semibold">Single / HoH (2025 MAGI)</th>
+              <th class="px-3 py-2.5 font-semibold text-right">Part B Surcharge</th>
+              <th class="px-3 py-2.5 font-semibold text-right">Total Part B/mo</th>
+              <th class="px-3 py-2.5 font-semibold text-right">Part D Surcharge</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 tabular-nums">
+            {SOCIAL_SECURITY_2027.irmaaTiers.individual.map((tier) => (
+              <tr>
+                <td class="px-3 py-2.5 font-medium text-slate-800">{tier.label}</td>
+                <td class="px-3 py-2.5 text-right text-slate-600">+{formatUSD(tier.partBIrmaaSurcharge)}</td>
+                <td class="px-3 py-2.5 text-right font-bold text-slate-900">{formatUSD(tier.totalMonthlyPartB)}</td>
+                <td class="px-3 py-2.5 text-right text-slate-600">+{formatUSD(tier.partDIrmaaSurcharge)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+      <h2 class="text-lg font-bold text-slate-900">Frequently Asked Questions</h2>
+      <dl class="mt-4 space-y-4">
+        {faqs.map((faq) => (
+          <div class="border-b border-slate-100 pb-4 last:border-b-0 last:pb-0">
+            <dt class="text-sm font-bold text-slate-900">{faq.question}</dt>
+            <dd class="mt-1.5 text-sm leading-relaxed text-slate-600">{faq.answer}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+</CalculatorLayout>

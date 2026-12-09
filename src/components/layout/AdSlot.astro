@@ -1,0 +1,55 @@
+---
+import { siteConfig } from '@/config/site';
+
+export type AdSlotType = 'leaderboard' | 'rectangle' | 'sidebar-sticky';
+
+export interface Props {
+  slotType: AdSlotType;
+  slotId?: string;
+  className?: string;
+}
+
+const { slotType, slotId = slotType, className = '' } = Astro.props;
+
+const slotDimensions: Record<AdSlotType, { wrapper: string; label: string }> = {
+  leaderboard: {
+    wrapper: 'min-h-[100px] md:min-h-[90px] w-full max-w-[728px] mx-auto',
+    label: 'Ad Slot · 320×100 / 728×90',
+  },
+  rectangle: {
+    wrapper: 'min-h-[250px] w-full max-w-[336px] mx-auto',
+    label: 'Ad Slot · 300×250',
+  },
+  'sidebar-sticky': {
+    wrapper: 'min-h-[600px] w-full max-w-[300px] mx-auto',
+    label: 'Ad Slot · 300×600 Sticky Rail',
+  },
+};
+
+const config = slotDimensions[slotType];
+---
+
+<aside
+  aria-label="Advertisement"
+  data-ad-slot={slotId}
+  class:list={[
+    'flex flex-col items-center justify-center rounded-lg border border-slate-200/80 bg-slate-100/70 text-center overflow-hidden',
+    config.wrapper,
+    className,
+  ]}
+>
+  {siteConfig.adsEnabled && siteConfig.adsenseClientId ? (
+    <ins
+      class="adsbygoogle block w-full h-full"
+      style="display:block"
+      data-ad-client={siteConfig.adsenseClientId}
+      data-ad-slot={slotId}
+      data-ad-format="auto"
+      data-full-width-responsive="true"
+    />
+  ) : (
+    <div class="px-3 py-2 text-[11px] font-medium uppercase tracking-wider text-slate-400 select-none">
+      <span>{config.label}</span>
+    </div>
+  )}
+</aside>

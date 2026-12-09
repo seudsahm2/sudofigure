@@ -1,0 +1,52 @@
+---
+import { siteConfig } from '@/config/site';
+
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="mt-16 border-t border-slate-200 bg-white">
+  <div class="mx-auto max-w-[1200px] px-4 py-10 sm:px-6">
+    <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+      <div>
+        <a href="/" class="inline-flex items-center gap-2 text-slate-900">
+          <img src="/favicon.svg" alt="" width="24" height="24" class="h-6 w-6" />
+          <span class="text-base font-bold tracking-tight">{siteConfig.siteName}</span>
+        </a>
+        <p class="mt-2.5 text-sm leading-relaxed text-slate-600">
+          Free, private US paycheck and tax calculators. Everything runs in your browser—no signups and no personal data stored.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="text-sm font-bold text-slate-900">Calculators</h2>
+        <ul class="mt-3 space-y-2 text-sm text-slate-600">
+          {siteConfig.quickTools.map((tool) => (
+            <li>
+              <a href={tool.href} class="hover:text-slate-900 hover:underline underline-offset-2">
+                {tool.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="text-sm font-bold text-slate-900">About &amp; Policies</h2>
+        <ul class="mt-3 space-y-2 text-sm text-slate-600">
+          <li><a href="/methodology/" class="hover:text-slate-900 hover:underline underline-offset-2">How We Calculate (Sources)</a></li>
+          <li><a href="/about/" class="hover:text-slate-900 hover:underline underline-offset-2">About {siteConfig.siteName}</a></li>
+          <li><a href="/disclaimer/" class="hover:text-slate-900 hover:underline underline-offset-2">Disclaimer</a></li>
+          <li><a href="/privacy-policy/" class="hover:text-slate-900 hover:underline underline-offset-2">Privacy Policy</a></li>
+          <li><a href="/contact/" class="hover:text-slate-900 hover:underline underline-offset-2">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-8 border-t border-slate-100 pt-6 text-xs text-slate-500 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <p>
+        &copy; {currentYear} {siteConfig.siteName}. Estimates are for informational purposes only and are not tax or legal advice.
+      </p>
+      <p>100% browser-based · No signup required</p>
+    </div>
+  </div>
+</footer>

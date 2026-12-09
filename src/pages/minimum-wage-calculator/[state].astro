@@ -1,0 +1,195 @@
+---
+import CalculatorLayout from '@/layouts/CalculatorLayout.astro';
+import MinWageCalculator from '@/components/calculators/MinWageCalculator.tsx';
+import { MIN_WAGE_STATES, type MinWageState } from '@/data/min-wage-2027';
+import { calculateMinWagePaycheckComparison } from '@/lib/calculators/minWagePaycheck';
+import { formatSignedUSD, formatUSD } from '@/lib/format';
+
+export function getStaticPaths() {
+  return MIN_WAGE_STATES.map((state) => ({
+    params: { state: state.slug },
+    props: { state },
+  }));
+}
+
+interface Props {
+  state: MinWageState;
+}
+
+const { state } = Astro.props;
+
+const raiseAmount = state.wage2027Standard - state.wage2026Standard;
+const title = `${state.name} Minimum Wage Paycheck Calculator (${formatUSD(state.wage2027Standard)}/hr in 2027)`;
+const description = `Calculate your ${state.name} (${state.code}) 2027 minimum wage take-home paycheck at ${formatUSD(state.wage2027Standard)}/hr (up ${formatUSD(raiseAmount)}/hr from ${formatUSD(state.wage2026Standard)}). Includes federal, FICA, and ${state.name} state taxes.`;
+const h1 = `${state.name} Minimum Wage Paycheck Calculator (2027 Rate: ${formatUSD(state.wage2027Standard)}/hr)`;
+
+const hourScenarios = [20, 30, 40, 45].map((hours) => {
+  const res = calculateMinWagePaycheckComparison({
+    stateCode: state.code,
+    hoursPerWeek: hours,
+    payFrequency: 'biweekly',
+    filingStatus: 'single',
+  });
+  return {
+    hours,
+    weeklyNet: res.year2027.annualNet / 52,
+    biweeklyNet: res.year2027.netPerPaycheck,
+    monthlyNet: res.year2027.annualNet / 12,
+    annualNet: res.year2027.annualNet,
+    annualGross: res.year2027.annualGross,
+    stateTaxes: res.year2027.stateIncomeTax + res.year2027.statePayrollLevies,
+    taxLabel: res.year2027.taxYearDataLabel,
+    annualNetRaise: res.annualNetDelta,
+  };
+});
+
+const fullTime = hourScenarios[2];
+const otherStates = MIN_WAGE_STATES.filter((s) => s.slug !== state.slug).slice(0, 6);
+
+const faqs = [
+  {
+    question: `What is the ${state.name} minimum wage on January 1, 2027?`,
+    answer: `${state.name}'s standard minimum wage increases from ${formatUSD(state.wage2026Standard)}/hr in 2026 to ${formatUSD(state.wage2027Standard)}/hr on January 1, 2027—a raise of ${formatUSD(raiseAmount)}/hr (${formatSignedUSD(raiseAmount * 2080)}/yr before taxes at 40 hours/week).`,
+  },
+  {
+    question: `How much is a full-time ${state.name} minimum wage paycheck after taxes in 2027?`,
+    answer: `At ${formatUSD(state.wage2027Standard)}/hr for 40 hours/week (${formatUSD(fullTime.annualGross)}/yr before taxes), a single filer takes home about ${formatUSD(fullTime.annualNet)}/yr (${formatUSD(fullTime.biweeklyNet)} every 2 weeks or ${formatUSD(fullTime.monthlyNet)}/mo) after federal tax, Social Security & Medicare, and ${state.name} state taxes.`,
+  },
+  {
+    question: `What is the 2027 tipped minimum wage in ${state.name}?`,
+    answer: state.tippedRuleNote,
+  },
+  {
+    question: `How do ${state.name} state taxes affect minimum wage paychecks?`,
+    answer: `${state.seoNotes} For a 40-hour single filer at ${formatUSD(state.wage2027Standard)}/hr, estimated ${state.name} state taxes and payroll deductions total ${formatUSD(fullTime.stateTaxes)}/yr.`,
+  },
+];
+---
+
+<CalculatorLayout
+  title={title}
+  description={description}
+  h1={h1}
+  subtitle={`See your ${state.name} take-home pay at ${formatUSD(state.wage2027Standard)}/hr (up from ${formatUSD(state.wage2026Standard)}/hr in 2026), including federal, Social Security & Medicare, and ${state.name} state taxes.`}
+  canonicalPath={`/minimum-wage-calculator/${state.slug}/`}
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'Minimum Wage Calculator', href: '/minimum-wage-calculator/' },
+    { name: state.name, href: `/minimum-wage-calculator/${state.slug}/` },
+  ]}
+  faqs={faqs}
+  webApp={{
+    name: title,
+    description,
+    urlPath: `/minimum-wage-calculator/${state.slug}/`,
+  }}
+  sources={[
+    `${state.name} Department of Labor 2027 Minimum Wage Schedule`,
+    `IRS Rev. Proc. 2025-32 (2026) & Rev. Proc. 2026-35 (2027)`,
+    `${state.name} Revenue Agency (${fullTime.taxLabel})`,
+  ]}
+  excludedTaxes={
+    state.localCityTaxDisclaimer
+      ? `Excludes optional ${state.name} city/local income taxes and pre-tax 401(k) or health deductions.`
+      : 'Excludes optional local taxes (if any) and pre-tax deductions such as 401(k) or health insurance.'
+  }
+  dataLabel={fullTime.taxLabel}
+>
+  <MinWageCalculator slot="calculator" client:load defaultStateSlug={state.slug} />
+
+  <section slot="editorial" class="space-y-6">
+    <!-- 20h / 30h / 40h / 45h Paycheck Reference Table -->
+    <div class="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+      <div class="border-b border-slate-100 px-5 py-4">
+        <h2 class="text-base font-bold text-slate-900">
+          {state.name} 2027 Take-Home Pay by Weekly Hours ({formatUSD(state.wage2027Standard)}/hr, Single)
+        </h2>
+        <p class="mt-1 text-xs text-slate-500">
+          Estimated 2027 net pay after federal income tax, Social Security &amp; Medicare, and {state.name} state taxes.
+        </p>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead class="border-b border-slate-200 bg-slate-50 text-xs text-slate-600">
+            <tr>
+              <th class="px-4 py-2.5 font-semibold">Hours / Week</th>
+              <th class="px-4 py-2.5 font-semibold text-right">Weekly</th>
+              <th class="px-4 py-2.5 font-semibold text-right">Every 2 Weeks</th>
+              <th class="px-4 py-2.5 font-semibold text-right">Monthly</th>
+              <th class="px-4 py-2.5 font-semibold text-right">Annual Net</th>
+              <th class="px-4 py-2.5 font-semibold text-right">2027 Raise</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 tabular-nums">
+            {hourScenarios.map((row) => (
+              <tr class={row.hours === 40 ? 'bg-emerald-50/40' : 'hover:bg-slate-50'}>
+                <td class="px-4 py-2.5 font-semibold text-slate-900">{row.hours} hrs/wk</td>
+                <td class="px-4 py-2.5 text-right text-slate-700">{formatUSD(row.weeklyNet)}</td>
+                <td class="px-4 py-2.5 text-right text-slate-700">{formatUSD(row.biweeklyNet)}</td>
+                <td class="px-4 py-2.5 text-right text-slate-700">{formatUSD(row.monthlyNet)}</td>
+                <td class="px-4 py-2.5 text-right font-bold text-slate-900">{formatUSD(row.annualNet)}</td>
+                <td class="px-4 py-2.5 text-right font-semibold text-emerald-700">
+                  {formatSignedUSD(row.annualNetRaise)}/yr
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Plain-English State Summary -->
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+      <h2 class="text-base font-bold text-slate-900">
+        {state.name} Paycheck &amp; Tipped Wage Rules
+      </h2>
+      <p class="text-sm leading-relaxed text-slate-700">
+        <strong>Tipped Workers:</strong> {state.tippedRuleNote}
+      </p>
+      <p class="text-sm leading-relaxed text-slate-700">
+        <strong>State Taxes:</strong> {state.seoNotes}
+      </p>
+      <div class="pt-1">
+        <a
+          href="/overtime-tax-calculator/"
+          class="inline-block text-xs font-semibold text-emerald-700 hover:underline"
+        >
+          Work overtime or earn tips in {state.name}? Estimate your federal tax savings &rarr;
+        </a>
+      </div>
+    </div>
+
+    <!-- Other States -->
+    <div class="rounded-2xl border border-slate-200 bg-white p-5">
+      <h2 class="text-sm font-bold text-slate-900">Other 2027 Minimum Wage States</h2>
+      <div class="mt-3 grid gap-2 sm:grid-cols-3">
+        {otherStates.map((s) => (
+          <a
+            href={`/minimum-wage-calculator/${s.slug}/`}
+            class="flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-800 hover:border-emerald-400"
+          >
+            <span>{s.name}</span>
+            <span class="tabular-nums font-semibold text-emerald-700">{formatUSD(s.wage2027Standard)}/hr</span>
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <!-- FAQs -->
+    <div class="rounded-2xl border border-slate-200 bg-white p-5">
+      <h2 class="text-base font-bold text-slate-900">{state.name} Minimum Wage FAQs</h2>
+      <div class="mt-3 divide-y divide-slate-100">
+        {faqs.map((faq, i) => (
+          <details open={i === 0} class="group py-3">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-slate-900">
+              <span>{faq.question}</span>
+              <span class="text-slate-400 group-open:rotate-45 transition-transform">+</span>
+            </summary>
+            <p class="mt-2 text-sm leading-relaxed text-slate-600">{faq.answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</CalculatorLayout>

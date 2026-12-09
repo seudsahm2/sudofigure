@@ -1,0 +1,40 @@
+---
+export interface Props {
+  sources: string[];
+  excludedTaxes: string;
+  dataLabel?: string;
+}
+
+const { sources, excludedTaxes, dataLabel } = Astro.props;
+---
+
+<aside
+  aria-label="Sources and scope"
+  class="mt-6 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 text-xs leading-relaxed text-slate-600"
+>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <span class="font-semibold text-slate-800">Sources &amp; What&apos;s Included</span>
+    {dataLabel && (
+      <span class="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800">
+        {dataLabel}
+      </span>
+    )}
+  </div>
+
+  <ul class="mt-2 list-disc pl-4 space-y-1">
+    {sources.map((src) => (
+      <li>{src}</li>
+    ))}
+  </ul>
+
+  <p class="mt-2.5 text-slate-600">
+    <strong class="font-semibold text-slate-700">Note:</strong> {excludedTaxes}
+  </p>
+
+  <p class="mt-2.5 border-t border-slate-200/80 pt-2 text-slate-500">
+    Educational estimate only — not certified tax or legal advice.{' '}
+    <a href="/methodology/" class="font-medium text-emerald-700 hover:underline underline-offset-2">
+      See how we calculate &rarr;
+    </a>
+  </p>
+</aside>

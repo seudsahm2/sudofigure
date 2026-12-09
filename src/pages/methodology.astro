@@ -1,0 +1,65 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { siteConfig } from '@/config/site';
+
+const title = `Calculation Methodology & Primary Sources | ${siteConfig.siteName}`;
+const description =
+  'Detailed documentation of ClearPayCalc federal income tax, FICA, Schedule 1-A (OBBBA), 2027 Social Security COLA/IRMAA, and state paycheck calculation formulas.';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/methodology/"
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'Methodology & Sources', href: '/methodology/' },
+  ]}
+>
+  <article class="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
+    <header>
+      <h1 class="text-3xl font-bold tracking-tight text-slate-900">
+        Calculation Methodology &amp; Primary Government Sources
+      </h1>
+      <p class="mt-2 text-base leading-relaxed text-slate-600">
+        Every {siteConfig.siteName} calculator runs deterministically in your browser using verified statutory tables, official IRS Revenue Procedures, CMS/SSA releases, and state revenue schedules.
+      </p>
+    </header>
+
+    <section class="rounded-xl border border-slate-200 bg-white p-6 space-y-3">
+      <h2 class="text-lg font-bold text-slate-900">1. Federal Income Tax &amp; FICA (2026 &amp; 2027)</h2>
+      <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+        <li><strong>Tax Year 2026:</strong> IRS Rev. Proc. 2025-32 standard deductions ($16,100 Single / $32,200 MFJ / $24,150 HoH), 7 progressive brackets, and $184,500 OASDI wage base.</li>
+        <li><strong>Tax Year 2027:</strong> IRS Rev. Proc. 2026-35 standard deductions ($16,600 Single / $33,200 MFJ / $24,925 HoH), 7 progressive brackets, and $192,300 OASDI wage base.</li>
+        <li><strong>FICA:</strong> 6.2% Social Security up to the annual OASDI wage base + 1.45% Medicare on all wages + 0.9% Additional Medicare Tax above $200,000 (Single/HoH), $250,000 (MFJ), or $125,000 (MFS).</li>
+      </ul>
+    </section>
+
+    <section class="rounded-xl border border-slate-200 bg-white p-6 space-y-3">
+      <h2 class="text-lg font-bold text-slate-900">2. OBBBA / Schedule 1-A Deductions (IRC §§ 224, 225, 163(h)(4))</h2>
+      <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+        <li><strong>Bracket-Crossing Delta:</strong> Tax savings are computed as full progressive tax before deduction minus full progressive tax after deduction—never by multiplying a deduction by a single marginal rate.</li>
+        <li><strong>Below-the-Line Position:</strong> Schedule 1-A deductions reduce taxable income alongside the Standard or Itemized Deduction; they never reduce AGI, MAGI, or FICA payroll taxes.</li>
+        <li><strong>Overtime (IRC § 225):</strong> Isolates the FLSA Section 7 half-time (0.5x) premium only (1/3 of 1.5x pay; 1/4 of 2.0x double-time). Capped at $12,500 ($25,000 MFJ), MFS ineligible ($0), phased out by $100 per <em>full</em> $1,000 over $150k/$300k MAGI.</li>
+        <li><strong>Tips (IRC § 224):</strong> Capped at $25,000 per return (all eligible statuses; MFS ineligible), SSTB occupations excluded, self-employed tips capped at net Schedule C business income, phased out by $100 per <em>full</em> $1,000 over $150k/$300k MAGI.</li>
+        <li><strong>Car Loan Interest (IRC § 163(h)(4)):</strong> Capped at $10,000 per return (MFS eligible), reduced dollar-for-dollar by business-use interest, phased out by $200 per $1,000 <em>or fraction thereof</em> over $100k/$200k MAGI.</li>
+      </ul>
+    </section>
+
+    <section class="rounded-xl border border-slate-200 bg-white p-6 space-y-3">
+      <h2 class="text-lg font-bold text-slate-900">3. 2027 Social Security COLA &amp; Medicare Part B / IRMAA</h2>
+      <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+        <li><strong>SSA COLA &amp; Rounding:</strong> 2026 gross benefit × 1.036, truncated down to the next lower $0.10. Final monthly cash deposit is floored down to the next lower $1.00.</li>
+        <li><strong>CMS Medicare Part B &amp; IRMAA:</strong> $209.40/mo standard 2027 Part B premium (+$6.50 from 2026), with 2027 IRMAA surcharges determined by 2025 MAGI (including the 3-tier MFS cliff).</li>
+        <li><strong>Hold Harmless Gate:</strong> Applied only when enrolled in Part B in 2026, deducted from Social Security, not subject to IRMAA, and not paid by state Medicaid/MSP.</li>
+      </ul>
+    </section>
+
+    <section class="rounded-xl border border-slate-200 bg-white p-6 space-y-3">
+      <h2 class="text-lg font-bold text-slate-900">4. State Minimum Wages, Income Taxes &amp; Payroll Levies</h2>
+      <p class="text-sm leading-relaxed text-slate-700">
+        All 16 January 1, 2027 minimum-wage increase states are modeled using verified state labor department wage schedules and official state revenue bracket tables, standard deductions, exemption credits/deductions, millionaire surtaxes (CA, ME, RI), Colorado Amendment 87 (2027), and mandatory employee payroll levies (CA SDI, CO FAMLI, CT PFML, ME PFML, MN Paid Leave, NJ UI/WF/TDI/FLI, RI TDI, VT CCC, WA PFML + WA Cares).
+      </p>
+    </section>
+  </article>
+</BaseLayout>

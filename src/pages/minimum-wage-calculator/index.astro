@@ -1,0 +1,115 @@
+---
+import CalculatorLayout from '@/layouts/CalculatorLayout.astro';
+import MinWageCalculator from '@/components/calculators/MinWageCalculator.tsx';
+import { MIN_WAGE_STATES } from '@/data/min-wage-2027';
+import { formatUSD } from '@/lib/format';
+
+const title = '2027 Minimum Wage Paycheck Calculator (All 16 State Increases)';
+const description =
+  'Calculate your exact 2026 vs. January 1, 2027 net paycheck after federal tax, FICA, state income tax, and mandatory employee payroll levies across all 16 minimum wage increase states.';
+
+const faqs = [
+  {
+    question: 'Which 16 states are raising their minimum wage on January 1, 2027?',
+    answer:
+      'Arizona, California, Colorado, Connecticut, Maine, Michigan, Minnesota, Montana, Nebraska, New Jersey, Ohio, Rhode Island, South Dakota, Vermont, Virginia, and Washington all increase their standard statewide minimum wage on January 1, 2027.',
+  },
+  {
+    question: 'Why does my net paycheck increase less than my gross minimum wage raise?',
+    answer:
+      'Every additional dollar of gross wages is subject to 7.65% FICA (6.2% Social Security + 1.45% Medicare) plus applicable federal and state income taxes and mandatory state payroll levies like CA SDI, WA PFML, CO FAMLI, or RI TDI.',
+  },
+  {
+    question: 'Do tipped workers get a minimum wage raise in 2027 in every state?',
+    answer:
+      'No. Four states (CA, MN, MT, WA) have no tip credit and pay tipped workers the full standard wage. Eight states (AZ, CO, ME, MI, NJ, OH, SD, VT) raise their tipped cash wage in 2027, while four states (CT, NE, RI, VA) hold their separate tipped cash wage flat.',
+  },
+];
+---
+
+<CalculatorLayout
+  title={title}
+  description={description}
+  h1="2027 Minimum Wage Paycheck Calculator"
+  subtitle="Compare your 2026 vs. January 1, 2027 net take-home pay across all 16 states increasing minimum wage, including verified state tax brackets and payroll levies."
+  canonicalPath="/minimum-wage-calculator/"
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: '2027 Minimum Wage Calculator', href: '/minimum-wage-calculator/' },
+  ]}
+  faqs={faqs}
+  webApp={{
+    name: title,
+    description,
+    urlPath: '/minimum-wage-calculator/',
+  }}
+  sources={[
+    'IRS Rev. Proc. 2025-32 (Tax Year 2026) & Rev. Proc. 2026-35 (Tax Year 2027)',
+    'State Departments of Labor, U.S. DOL Wage & Hour Division, and Economic Policy Institute (2027 Schedules)',
+    'State Revenue Agencies (CA FTB, CO DOR Amendment 87, CT DRS, ME MRS, MN DOR, MT DOR, NE DOR, NJ Taxation, RI Taxation, VT Taxes, VA Tax)',
+  ]}
+  excludedTaxes="Excludes optional local/municipal city income taxes (e.g., Detroit, MI or Ohio cities) and voluntary pre-tax benefit deductions such as 401(k) or health insurance."
+  dataLabel="2026 & 2027 Verified State Schedules"
+>
+  <MinWageCalculator slot="calculator" client:load defaultStateSlug="california" />
+
+  <section slot="editorial" class="space-y-8">
+    <div class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+      <h2 class="text-lg font-bold text-slate-900">
+        All 16 States Raising Minimum Wage on January 1, 2027
+      </h2>
+      <p class="mt-1.5 text-sm text-slate-600">
+        Select any state below for a dedicated state paycheck calculator, 20h/30h/40h/45h paycheck reference tables, and state tax rules.
+      </p>
+
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-600">
+            <tr>
+              <th class="px-3 py-2.5 font-semibold">State</th>
+              <th class="px-3 py-2.5 font-semibold text-right">2026 Rate</th>
+              <th class="px-3 py-2.5 font-semibold text-right">2027 Rate</th>
+              <th class="px-3 py-2.5 font-semibold text-right">Raise</th>
+              <th class="px-3 py-2.5 font-semibold text-right">2027 Tipped</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 tabular-nums">
+            {MIN_WAGE_STATES.map((s) => {
+              const raise = s.wage2027Standard - s.wage2026Standard;
+              return (
+                <tr class="hover:bg-slate-50">
+                  <td class="px-3 py-2.5 font-semibold text-slate-900">
+                    <a
+                      href={`/minimum-wage-calculator/${s.slug}/`}
+                      class="text-emerald-700 hover:underline underline-offset-2"
+                    >
+                      {s.name} ({s.code})
+                    </a>
+                  </td>
+                  <td class="px-3 py-2.5 text-right text-slate-600">{formatUSD(s.wage2026Standard)}</td>
+                  <td class="px-3 py-2.5 text-right font-bold text-slate-900">{formatUSD(s.wage2027Standard)}</td>
+                  <td class="px-3 py-2.5 text-right font-semibold text-emerald-700">+{formatUSD(raise)}</td>
+                  <td class="px-3 py-2.5 text-right text-slate-600">
+                    {s.hasTipCredit ? formatUSD(s.wage2027Tipped) : `${formatUSD(s.wage2027Tipped)} (No credit)`}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+      <h2 class="text-lg font-bold text-slate-900">Frequently Asked Questions</h2>
+      <dl class="mt-4 space-y-4">
+        {faqs.map((faq) => (
+          <div class="border-b border-slate-100 pb-4 last:border-b-0 last:pb-0">
+            <dt class="text-sm font-bold text-slate-900">{faq.question}</dt>
+            <dd class="mt-1.5 text-sm leading-relaxed text-slate-600">{faq.answer}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+</CalculatorLayout>

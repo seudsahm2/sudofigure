@@ -1,0 +1,70 @@
+---
+import CalculatorLayout from '@/layouts/CalculatorLayout.astro';
+import AutoLoanTaxCalculator from '@/components/calculators/AutoLoanTaxCalculator.tsx';
+
+const title = 'Car Loan Interest Tax Deduction Calculator (2026 & 2027 OBBBA)';
+const description =
+  'Estimate your IRC § 163(h)(4) federal tax savings (up to $10,000/yr) on qualifying new US-assembled personal vehicle loans with exact $100k/$200k MAGI phaseout rounding.';
+
+const faqs = [
+  {
+    question: 'Who qualifies for the No Tax on Car Loan Interest deduction (IRC § 163(h)(4))?',
+    answer:
+      'Taxpayers who take out a first-lien loan originated after December 31, 2024 on a brand-new, US-assembled passenger vehicle under 14,000 lbs GVWR for personal use. Used cars, leases, and lease buyouts do not qualify.',
+  },
+  {
+    question: 'Is Married Filing Separately (MFS) eligible for the car loan interest deduction?',
+    answer:
+      'Yes. Unlike the Overtime and Tips deductions, MFS filers ARE eligible for the Car Loan Interest deduction using the $100,000 MAGI phaseout threshold.',
+  },
+  {
+    question: 'How does the Schedule 1-A Part IV MAGI phaseout round?',
+    answer:
+      'It reduces your capped deduction ($10,000 max) by $200 for each $1,000 OR FRACTION THEREOF above $100,000 MAGI ($200,000 MFJ). Even $1 over the threshold triggers an immediate $200 reduction.',
+  },
+];
+---
+
+<CalculatorLayout
+  title={title}
+  description={description}
+  h1="Car Loan Interest Tax Deduction Calculator"
+  subtitle="Calculate your Year-1 qualifying auto loan interest, 5-year amortization schedule, and federal tax savings under IRC § 163(h)(4) / Schedule 1-A Part IV."
+  canonicalPath="/auto-loan-interest-deduction-calculator/"
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    {
+      name: 'Car Loan Interest Deduction Calculator',
+      href: '/auto-loan-interest-deduction-calculator/',
+    },
+  ]}
+  faqs={faqs}
+  webApp={{
+    name: title,
+    description,
+    urlPath: '/auto-loan-interest-deduction-calculator/',
+  }}
+  sources={[
+    'IRC § 163(h)(4) (P.L. 119-21 § 70203) — Qualified Passenger Vehicle Loan Interest (QPVLI)',
+    '2026 IRS Form 1040 Schedule 1-A Part IV Instructions',
+    'IRS Rev. Proc. 2025-32 (2026) & Rev. Proc. 2026-35 (2027)',
+  ]}
+  excludedTaxes="Federal income tax savings only. State income tax conformity varies by state; sales tax, registration fees, and insurance are excluded."
+  dataLabel="2026 & 2027 Schedule 1-A Part IV"
+>
+  <AutoLoanTaxCalculator slot="calculator" client:load />
+
+  <section slot="editorial" class="space-y-8">
+    <div class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+      <h2 class="text-lg font-bold text-slate-900">Frequently Asked Questions</h2>
+      <dl class="mt-4 space-y-4">
+        {faqs.map((faq) => (
+          <div class="border-b border-slate-100 pb-4 last:border-b-0 last:pb-0">
+            <dt class="text-sm font-bold text-slate-900">{faq.question}</dt>
+            <dd class="mt-1.5 text-sm leading-relaxed text-slate-600">{faq.answer}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+</CalculatorLayout>

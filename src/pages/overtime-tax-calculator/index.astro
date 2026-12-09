@@ -1,0 +1,96 @@
+---
+import CalculatorLayout from '@/layouts/CalculatorLayout.astro';
+import OvertimeTipsCalculator from '@/components/calculators/OvertimeTipsCalculator.tsx';
+import { OVERTIME_ROLES } from '@/data/overtime-roles';
+import { formatUSD } from '@/lib/format';
+
+const title = 'No Tax on Overtime & Tips Calculator (2026 & 2027 Schedule 1-A)';
+const description =
+  'Calculate your exact OBBBA federal tax savings for qualified FLSA overtime (W-2 Box 12 Code TT) and tips (Code TP) with 2026/2027 brackets and MAGI phaseout rules.';
+
+const faqs = [
+  {
+    question: 'Does the "No Tax on Overtime" deduction apply to my entire 1.5x overtime paycheck?',
+    answer:
+      'No. Under IRC § 225 and Schedule 1-A Part III, only the FLSA Section 7 half-time (0.5x) premium qualifies—which is 1/3 of standard 1.5x overtime pay or 1/4 of 2.0x double-time pay. Starting in 2026, employers report this exact qualified amount in W-2 Box 12, Code TT.',
+  },
+  {
+    question: 'What are the annual caps and MAGI phaseouts for Overtime and Tips?',
+    answer:
+      'Overtime is capped at $12,500 (Single/HoH) or $25,000 (MFJ). Tips are capped at $25,000 per return for all eligible statuses (including MFJ). Both phase out by $100 per full $1,000 of MAGI above $150,000 ($300,000 MFJ), and Married Filing Separately (MFS) returns are ineligible ($0).',
+  },
+  {
+    question: 'Do I still pay FICA (Social Security & Medicare) on overtime and tips?',
+    answer:
+      'Yes. Schedule 1-A deductions reduce federal income tax only—they do not reduce AGI, MAGI, or 7.65% FICA payroll taxes, and non-conforming state income taxes may still apply.',
+  },
+];
+---
+
+<CalculatorLayout
+  title={title}
+  description={description}
+  h1="No Tax on Overtime &amp; Tips Calculator (Schedule 1-A)"
+  subtitle="Estimate your 2026 &amp; 2027 federal tax refund boost under IRC §§ 224 &amp; 225, with automatic 0.5x FLSA overtime extraction and exact MAGI phaseout rounding."
+  canonicalPath="/overtime-tax-calculator/"
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'Overtime & Tips Tax Calculator', href: '/overtime-tax-calculator/' },
+  ]}
+  faqs={faqs}
+  webApp={{
+    name: title,
+    description,
+    urlPath: '/overtime-tax-calculator/',
+  }}
+  sources={[
+    'IRC § 224 (No Tax on Tips) & IRC § 225 (No Tax on Overtime) — P.L. 119-21 / Schedule 1-A',
+    'IRS Rev. Proc. 2025-32 (2026) & Rev. Proc. 2026-35 (2027); IRS FS-2026-13 & Final TTOC Regulations',
+    'U.S. Bureau of Labor Statistics (BLS) OEWS May 2025 National Wage Estimates',
+  ]}
+  excludedTaxes="Reduces federal income tax only. Qualified overtime and tips remain fully subject to 7.65% FICA (15.3% SE tax) and applicable state/local income taxes."
+  dataLabel="2026 & 2027 Schedule 1-A Verified"
+>
+  <OvertimeTipsCalculator slot="calculator" client:load />
+
+  <section slot="editorial" class="space-y-8">
+    <div class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+      <h2 class="text-lg font-bold text-slate-900">
+        Occupation-Specific Overtime &amp; Tips Calculators (20 US Roles)
+      </h2>
+      <p class="mt-1.5 text-sm text-slate-600">
+        Select an occupation below for pre-filled BLS-calibrated base wages, FLSA Section 7 eligibility notes, and TTOC / SSTB compliance checks.
+      </p>
+
+      <div class="mt-4 grid gap-3 sm:grid-cols-2">
+        {OVERTIME_ROLES.map((role) => (
+          <a
+            href={`/overtime-tax-calculator/${role.slug}/`}
+            class="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs hover:border-slate-300 hover:bg-slate-100"
+          >
+            <div>
+              <div class="font-semibold text-slate-900">{role.title}</div>
+              <div class="text-slate-500">
+                BLS Median: {formatUSD(role.blsMedianHourlyWage2025)}/hr
+                {role.ttocCode ? ` · TTOC ${role.ttocCode}` : ''}
+              </div>
+            </div>
+            <span class="font-semibold text-emerald-700">&rarr;</span>
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+      <h2 class="text-lg font-bold text-slate-900">Frequently Asked Questions</h2>
+      <dl class="mt-4 space-y-4">
+        {faqs.map((faq) => (
+          <div class="border-b border-slate-100 pb-4 last:border-b-0 last:pb-0">
+            <dt class="text-sm font-bold text-slate-900">{faq.question}</dt>
+            <dd class="mt-1.5 text-sm leading-relaxed text-slate-600">{faq.answer}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+</CalculatorLayout>

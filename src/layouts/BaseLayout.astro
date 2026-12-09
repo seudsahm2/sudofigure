@@ -1,0 +1,50 @@
+---
+import BaseHead from '@/components/seo/BaseHead.astro';
+import SchemaOrg, {
+  type BreadcrumbItem,
+  type FaqItem,
+  type WebAppSchemaInput,
+} from '@/components/seo/SchemaOrg.astro';
+import Header from '@/components/layout/Header.astro';
+import Footer from '@/components/layout/Footer.astro';
+
+export interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  noindex?: boolean;
+  breadcrumbs?: BreadcrumbItem[];
+  faqs?: FaqItem[];
+  webApp?: WebAppSchemaInput;
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  noindex,
+  breadcrumbs,
+  faqs,
+  webApp,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead
+      title={title}
+      description={description}
+      canonicalPath={canonicalPath}
+      noindex={noindex}
+    />
+    <SchemaOrg breadcrumbs={breadcrumbs} faqs={faqs} webApp={webApp} />
+  </head>
+  <body class="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A]">
+    <Header />
+    <main class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
